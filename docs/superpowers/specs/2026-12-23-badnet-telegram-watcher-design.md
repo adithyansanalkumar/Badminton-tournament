@@ -1,6 +1,6 @@
 # BadNet tournament watcher: design
 
-Status: draft, awaiting approval
+Status: draft, awaiting approval. Building depends on BadNet's permission.
 
 ## Intent and why
 
@@ -44,26 +44,39 @@ different partners.
 | Browser extension | Login stays on the computer; only checks while it is on | Would still miss openings |
 | Dedicated phone app | Nicest look; much more work and still needs the service | Too much for one user |
 
-## What is not yet verified
+## What was checked on BadNet (23 December 2026)
 
-BadNet could not be reached while this was written. No public API was found.
-Stage 0 must answer these, and the answers may change stage 2:
+**Blocker: permission is needed first.** Section 14 of the
+[terms](https://badnet.fr/cgu) forbids extracting or reusing any part of the
+site's content or databases without BadNet's authorisation. robots.txt does not
+block general automated access, but that does not override the terms. Nothing
+that reads BadNet automatically gets built or run until BadNet agrees in
+writing (contact@badnet.org).
 
-1. Do the terms and robots.txt allow automated reading? Automated sign-up?
-2. Are tournament listings readable without logging in?
-3. Which fields are shown: opening and closing dates, location, events, level,
-   fee, places left?
-4. What are the sign-up steps, and how is a doubles partner chosen?
-5. Can an entry prepared by the service be reviewed and paid for from the
-   player's phone?
-6. Does sign-up commit the player before payment?
+| Question | Finding |
+|---|---|
+| Automated reading allowed? | Not without authorisation (section 14) |
+| Automated sign-up allowed? | Not named. Use must be "strictly personal" (9.5), and circumventing authentication is forbidden (11.3). Ask |
+| Listings public? | Yes, no login needed |
+| Fields in the list | Name, town, dates, age category, levels, days left to enter, and what looks like entries/places ("94/88") |
+| Filters on the site | Town and radius, date, doubles/mixed, level, "open", "opening soon", "places available" |
+| Login | Help pages describe two-factor authentication; whether it is always required is unknown |
 
-If automated reading is not allowed, stop and ask BadNet for permission before
-building. If only automated sign-up is ruled out, or 5 fails, ship stage 1 alone.
+Still unknown: whether fees and exact opening dates are shown on tournament
+pages, how sign-up and partner choice work, whether an entry prepared by the
+service can be paid for from the phone, and whether sign-up commits the player
+before payment. Two-factor login may prevent stage 2; the service must not work
+around it.
+
+**If BadNet refuses or does not reply:** do not build the watcher. Fall back to
+a bot the player feeds by hand: a weekly nudge to open BadNet's "opening soon"
+filter, then reminders for the tournaments they add. This reads nothing from
+BadNet, but needs a few minutes a week.
 
 ## Stages
 
-**Stage 0: check.** Answer the questions above by hand, without submitting an entry.
+**Stage 0: permission.** Get BadNet's answer, and settle the unknowns above by
+hand without submitting an entry.
 
 **Stage 1: alerts.** Watch, filter, alert, remind. No BadNet login unless
 listings require one. Useful on its own.
@@ -114,8 +127,8 @@ reports an entry as complete unless BadNet shows it.
 - **First run:** send one summary of matching tournaments already open, rather
   than an alert for each.
 - **Duplicates:** one opening alert per tournament, even after a restart.
-- **Checking:** every 10 minutes by default, slower if the terms or site ask for
-  it, backing off on errors.
+- **Checking:** at the rate BadNet agrees to; propose every 10 minutes. Back off
+  on errors.
 - **Failure:** after an hour without a successful check, or if the page no longer
   makes sense, message the player. A page yielding zero tournaments counts as
   suspect, not as "nothing open". A separate check covers the service itself
