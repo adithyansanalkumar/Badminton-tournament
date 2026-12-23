@@ -1,6 +1,7 @@
 # BadNet tournament watcher: design
 
-Status: draft, awaiting approval. Building depends on BadNet's permission.
+Status: the reminder bot (last section) is built, at the player's request. The
+watcher itself still depends on BadNet's permission.
 
 ## Intent and why
 
@@ -162,3 +163,23 @@ Telegram. Entry preparation is tested up to, never past, the committing step.
 Language, libraries, storage, encryption method, distance lookup, message
 wording and hosting. Prefer cheap hosting that one person can maintain; confirm
 any recurring cost with the player first.
+
+## Reminder bot (the fallback, built first)
+
+The player chose to start with this rather than wait for BadNet's reply. It
+never contacts BadNet; the player adds tournaments by hand.
+
+- **Weekly nudge:** Sunday 18:00 by default, pointing to "Prochainement ouvert".
+- **Adding:** `/add` asks for name, opening, closing and link. The last two can be
+  skipped.
+- **Opening reminders:** 18:00 the day before, and 10 minutes before (08:00 if
+  only the day is known).
+- **Closing reminder:** 48 hours before (18:00 two days before if only the day is
+  known), or later that last day if added too late for that.
+- **Answers:** "I've entered" and "Not this one" stop reminders; both can be undone.
+
+Calls made by the builder: a Cloudflare Worker checked every minute, with its
+state in one Durable Object so there is no database to set up; times in
+Europe/Paris. Left out because the player picks each tournament by hand: filters,
+blocked dates, same-day suppression, partner shortlist. If BadNet agrees, the
+watcher can feed tournaments into the same list.
